@@ -1,0 +1,18 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Paleta adaptable: ink-50 (texto fuerte) ... ink-900 (fondo) en oscuro; invertida en claro */
+:root {
+  --c-50: 15 23 42; --c-100: 30 41 59; --c-200: 51 65 85; --c-400: 100 116 139; --c-500: 148 163 184;
+  --c-700: 226 232 240; --c-800: 255 255 255; --c-900: 241 245 249;
+}
+.dark {
+  --c-50: 241 245 249; --c-100: 226 232 240; --c-200: 148 163 184; --c-400: 100 116 139; --c-500: 71 85 105;
+  --c-700: 30 41 59; --c-800: 17 24 39; --c-900: 8 12 22;
+}
+body { @apply bg-ink-900 text-ink-100 antialiased; }
+.card { @apply rounded-2xl border border-ink-700 bg-ink-800/80 backdrop-blur p-4 transition hover:border-eco/40; }
+.btn { @apply inline-flex items-center justify-center gap-1.5 rounded-xl border border-ink-700 bg-ink-800 px-3 py-2 text-sm font-medium text-ink-100 transition hover:border-eco/60 hover:-translate-y-px active:translate-y-0 disabled:opacity-50; }
+.btn-primary { @apply border-transparent bg-eco text-white hover:bg-emerald-500; }
+.input { @apply w-full rounded-lg border border-ink-700 bg-ink-900 px-3 py-2 text-sm outline-none focus:border-eco; }
