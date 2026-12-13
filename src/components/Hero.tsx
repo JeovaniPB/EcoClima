@@ -35,7 +35,7 @@ export default function Hero({ rooms, alerts24h, settings, current }: { rooms: R
           <div><div className="text-[34px] font-semibold leading-none text-ink-50"><CountUp value={avg} /><span className="text-base text-ink-200">%</span></div><div className="eyebrow mt-1 !text-[9px]">eficiencia</div></div>
         </Ring>
         <div className="min-w-0">
-          <div className="eyebrow">Campus · 24 h</div>
+          <div className="eyebrow">{rooms.length === 1 ? rooms[0].room.name : `${rooms.length} aulas`} · 24 h</div>
           <div className="mt-1 text-xl font-semibold text-ink-50">{grade}</div>
           <div className="mt-1.5 flex flex-wrap gap-1.5 text-[11px]">
             <span className="chip border-eco/30 bg-eco/10 text-eco">{rooms.length - crit - warn} en orden</span>

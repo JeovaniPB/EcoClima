@@ -1,12 +1,14 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { api, useDashboard } from '@/lib/client';
-import type { Settings } from '@/lib/types';
+import type { Room, Settings } from '@/lib/types';
 import Charts from './Charts';
 import EventFeed from './EventFeed';
 import Hero from './Hero';
 import { Icon, Logo } from './Icons';
 import LiveRoom from './LiveRoom';
+import OutdoorCard from './OutdoorCard';
+import { AddRoomModal, ConnectModal } from './RoomModal';
 import RoomsGrid from './RoomsGrid';
 import SettingsModal from './SettingsModal';
 import SimPanel from './SimPanel';
@@ -21,6 +23,8 @@ export default function Dashboard() {
   const [dark, setDark] = useState(true);
   const [sound, setSound] = useState(false);
   const [now, setNow] = useState<Date | null>(null);
+  const [modal, setModal] = useState<{ t: 'add' } | { t: 'room'; room: Room } | { t: 'outdoor' } | null>(null);
+  const [notice, setNotice] = useState('');
   const { tele, events, health, settings, n8nEnv, overview, refresh, setSettings } = useDashboard(room, hours, filter);
 
   useEffect(() => {
@@ -49,12 +53,13 @@ export default function Dashboard() {
   // Simulación automática dirigida por el cliente: 1 tick = 1 minuto simulado
   const auto = settings?.sim_mode === 'auto';
   const interval = settings?.sim_interval_s ?? 5;
-  const activeRoom = room ?? settings?.sim_room ?? null;
+  const roomIds = (tele?.rooms ?? []).map((r) => r.id).join(',');
   useEffect(() => {
-    if (!auto || !activeRoom) return;
-    const id = setInterval(() => api('/api/simulation/trigger', { method: 'POST', body: JSON.stringify({ scenario: 'auto', room_id: activeRoom }) }).then(refresh), interval * 1000);
+    if (!auto || !roomIds) return;
+    const tick = () => Promise.all(roomIds.split(',').map((id) => api('/api/simulation/trigger', { method: 'POST', body: JSON.stringify({ scenario: 'auto', room_id: id }) }))).then(refresh);
+    const id = setInterval(tick, interval * 1000);
     return () => clearInterval(id);
-  }, [auto, interval, activeRoom, refresh]);
+  }, [auto, interval, roomIds, refresh]);
 
   const updateSettings = async (patch: Partial<Settings>) => {
     setSettings((s) => (s ? { ...s, ...patch } : s));
@@ -63,6 +68,13 @@ export default function Dashboard() {
     refresh();
   };
   const selectRoom = (id: string) => { setRoom(id); updateSettings({ sim_room: id }); };
+  const say = (t: string) => { setNotice(t); setTimeout(() => setNotice(''), 4200); };
+  const deleteRoom = async (id: string) => {
+    const r = await api(`/api/rooms?id=${encodeURIComponent(id)}`, { method: 'DELETE' });
+    if (!r.ok) return say(r.error ?? 'No se pudo eliminar');
+    if ((room ?? settings?.sim_room) === id) setRoom(null);
+    say('Aula eliminada'); refresh();
+  };
 
   const rooms = tele?.rooms ?? [];
   const current = rooms.find((r) => r.id === tele?.room);
@@ -96,7 +108,10 @@ export default function Dashboard() {
 
       <StatusBar health={health} />
       <Hero rooms={overview?.rooms ?? []} alerts24h={overview?.alerts24h ?? 0} settings={settings} current={currentOv} />
-      {overview ? <RoomsGrid rooms={overview.rooms} selected={tele?.room} onSelect={selectRoom} /> : <div className="card skeleton h-36" />}
+      <div className="grid gap-3 lg:grid-cols-[290px_1fr]">
+        <OutdoorCard o={overview?.outdoor ?? null} onConnect={() => setModal({ t: 'outdoor' })} />
+        {overview ? <RoomsGrid rooms={overview.rooms} selected={tele?.room} onSelect={selectRoom} onAdd={() => setModal({ t: 'add' })} onConnect={(r) => setModal({ t: 'room', room: r })} onDelete={deleteRoom} /> : <div className="card skeleton h-44" />}
+      </div>
 
       <div className="grid gap-3 xl:grid-cols-[400px_1fr]">
         <div className="space-y-3">
@@ -109,6 +124,11 @@ export default function Dashboard() {
       <EventFeed events={events} filter={filter} setFilter={setFilter} rooms={rooms} room={tele?.room} />
 
       <footer className="pb-4 pt-2 text-center text-[11px] text-ink-400">EcoClima UNISTMO · Estimaciones de ahorro basadas en tarifa y potencia configuradas, no en medición eléctrica directa.</footer>
+
+      {modal?.t === 'add' && <AddRoomModal authOn={!!health?.services.ttn.auth} onClose={() => setModal(null)} onCreated={(r) => { selectRoom(r.id); refresh(); }} />}
+      {modal?.t === 'room' && <ConnectModal kind="room" room={modal.room} authOn={!!health?.services.ttn.auth} onClose={() => setModal(null)} />}
+      {modal?.t === 'outdoor' && <ConnectModal kind="outdoor" authOn={!!health?.services.ttn.auth} onClose={() => setModal(null)} />}
+      {notice && <div key={notice} role="status" className="fixed bottom-5 left-1/2 z-[70] -translate-x-1/2 animate-pop rounded-full border border-ink-700 bg-ink-800/95 px-4 py-2 text-sm text-ink-50 shadow-2xl backdrop-blur">{notice}</div>}
 
       {showSettings && settings && <SettingsModal settings={settings} n8nEnv={n8nEnv} health={health} onClose={() => setShowSettings(false)} onSave={updateSettings} />}
     </div>

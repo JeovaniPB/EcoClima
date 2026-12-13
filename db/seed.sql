@@ -1,8 +1,6 @@
 -- Datos iniciales: salas, ajustes y 24 h de histórico (cada 10 min) con horario de clases.
 INSERT INTO rooms (id, name, profile, capacity) VALUES
-  ('aula-a1',     'Aula A-1',               'aula',        40),
-  ('lab-computo', 'Laboratorio de Cómputo', 'laboratorio', 25),
-  ('auditorio',   'Auditorio Central',      'auditorio',   120)
+  ('aula-a1', 'Aula A-1', 'aula', 40)
 ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO settings (id, data) VALUES (1, '{
@@ -27,6 +25,5 @@ SELECT ts, 'simulation', room_id, 'sim-' || room_id,
 FROM p;
 
 INSERT INTO alerts (ts, room_id, type, severity, message, source, notified, notified_at, notify_status, notify_detail) VALUES
-  (now() - interval '3 hours',  'aula-a1',     'door_open',  'warning',  'Puerta abierta 7 min con A/C encendido en Aula A-1 (fuga térmica)', 'simulation', true, now() - interval '3 hours', 'simulated', 'Dato de ejemplo'),
-  (now() - interval '90 minutes','lab-computo','empty_ac',   'critical', 'Laboratorio de Cómputo vacío 25 min con A/C encendido',              'simulation', true, now() - interval '90 minutes', 'simulated', 'Dato de ejemplo'),
-  (now() - interval '30 minutes','auditorio',  'high_delta', 'warning',  'Alta carga térmica en Auditorio Central: ΔT 10.4 °C',               'simulation', false, NULL, 'none', NULL);
+  (now() - interval '3 hours',  'aula-a1', 'door_open',  'warning',  'Puerta abierta 7 min con A/C encendido en Aula A-1 (fuga térmica)', 'simulation', true, now() - interval '3 hours', 'simulated', 'Dato de ejemplo'),
+  (now() - interval '30 minutes','aula-a1', 'high_delta', 'warning',  'Alta carga térmica en Aula A-1: ΔT 10.4 °C',                       'simulation', false, NULL, 'none', NULL);

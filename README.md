@@ -30,6 +30,8 @@ src/app/api/
   simulation/trigger/   POST escenarios: door_open | empty_ac | high_load | normal | ttn_event | auto
   alerts/test/          POST alerta de prueba real a n8n (con lecturas reales de la sala)
   alerts/summary/       POST resumen de 24 h de todas las salas a Telegram
+  rooms/                GET/POST/DELETE  alta y baja de aulas (máx. 12; siempre queda al menos una)
+  outdoor/              GET/POST  estación exterior global (un sensor para todas las aulas)
   overview/             GET  estado de todas las salas (score, ahorro, mapa de calor)
   export/               GET  CSV de lecturas o eventos (?type=readings|events&room=&hours=)
   events/ settings/     feed filtrable · configuración (umbrales, tarifa, n8n)
@@ -38,6 +40,9 @@ src/lib/   types · sim (generador) · energy (reglas y costos) · ingest (pipel
 db/        schema.sql, seed.sql          n8n/  flujo importable
 ```
 Un solo pipeline (`lib/ingest.ts`) procesa simulación y TTN: guarda la lectura → evalúa reglas → crea alertas (cooldown 30 s por sala/tipo) → notifica a n8n.
+
+## Sensores: aulas y estación exterior
+Hay **un sensor exterior global** (`POST /api/outdoor`, `{ "temp": 34.2, "humidity": 48 }`) y **un sensor por aula** (`POST /api/telemetry/ingest`, sin `temp_out`: se toma del exterior). Si el sensor exterior real deja de reportar 30 min, o aún no existe, el clima exterior se simula. En el panel, **Agregar aula** y **Conectar sensor** muestran el payload y un `curl` listos para copiar.
 
 ## Endpoint de ingestión
 `POST /api/telemetry/ingest` (si defines `INGEST_API_KEY`, envía `x-api-key` o `Authorization: Bearer`).

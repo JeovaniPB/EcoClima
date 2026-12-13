@@ -1,4 +1,4 @@
-import type { AlertType, IngestPayload, Severity, Settings } from './types';
+import type { AlertType, IngestPayload, Reading, Severity, Settings } from './types';
 
 export const DEFAULT_SETTINGS: Settings = {
   door_minutes: 5,
@@ -44,4 +44,23 @@ export function detectAlerts(p: IngestPayload, s: Settings, roomName: string): D
     out.push({ type: 'high_delta', severity: delta >= s.delta_critical + 4 || p.temp_in >= 30 ? 'critical' : 'warning', message: `Alta carga térmica en ${roomName}: ΔT ${delta} °C (int ${p.temp_in} °C / ext ${p.temp_out} °C)` });
   }
   return out;
+}
+
+export interface Advice { tone: 'ok' | 'warn' | 'bad'; title: string; text: string }
+
+/** Una sola recomendación accionable para el aula, según su última lectura. */
+export function advice(r: Reading, s: Settings): Advice {
+  const occ = r.presence || r.people > 0;
+  const perHour = (kw: number) => `$${(kw * s.tariff_mxn_kwh).toFixed(2)}/h`;
+  if (r.ac_on && !occ && r.empty_minutes >= s.empty_minutes)
+    return { tone: 'bad', title: 'Apaga el A/C', text: `Lleva ${r.empty_minutes} min vacía y pierde ${perHour(r.waste_kw || s.ac_power_kw)}.` };
+  if (r.ac_on && r.door_open && r.door_open_minutes >= s.door_minutes)
+    return { tone: 'bad', title: 'Cierra la puerta', text: `${r.door_open_minutes} min abierta: el A/C pelea contra ${r.temp_out.toFixed(0)} °C de afuera (${perHour(r.waste_kw || s.ac_power_kw * s.door_leak_factor)}).` };
+  if (r.temp_in >= 28)
+    return { tone: 'warn', title: 'Aula demasiado caliente', text: `${r.temp_in.toFixed(1)} °C adentro. Revisa ventanas y que el A/C alcance su temperatura.` };
+  if (r.door_open && r.ac_on)
+    return { tone: 'warn', title: 'Puerta abierta', text: `Se avisará si pasa de ${s.door_minutes} min.` };
+  if (!r.ac_on && !occ)
+    return { tone: 'ok', title: 'Ahorrando', text: `A/C apagado en aula vacía: ${perHour(s.ac_power_kw)} que no se gasta.` };
+  return { tone: 'ok', title: 'Todo en orden', text: occ ? `${r.people} persona(s) con ${r.temp_in.toFixed(1)} °C: confort sin desperdicio.` : 'Sin desperdicio detectado.' };
 }

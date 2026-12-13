@@ -1,18 +1,19 @@
 import { Pool } from 'pg';
 import { DEFAULT_SETTINGS, estimatePower } from './energy';
 import { DEFAULT_ROOMS, buildHistory } from './sim';
-import type { AlertEvent, NotifyStatus, Reading, Room, Settings, Source, Summary, IngestPayload } from './types';
+import type { AlertEvent, IngestPayload, NotifyStatus, Outdoor, Reading, Room, Settings, Source, Summary } from './types';
 
 /** Almacén unificado: PostgreSQL real si DATABASE_URL conecta; si no, memoria (modo de prueba). */
 interface Mem {
   readings: Reading[]; alerts: AlertEvent[]; settings: Settings; rooms: Room[]; seq: number;
   pg: { pool: Pool | null; state: 'connected' | 'fallback' | 'error'; detail: string; tried: boolean };
   lastNotify: { status: NotifyStatus; at: string | null };
+  outdoor?: Outdoor | null;
 }
 const g = globalThis as unknown as { __eco?: Mem };
 const mem: Mem = (g.__eco ??= (() => {
   const m: Mem = {
-    readings: [], alerts: [], settings: { ...DEFAULT_SETTINGS }, rooms: DEFAULT_ROOMS, seq: 1,
+    readings: [], alerts: [], settings: { ...DEFAULT_SETTINGS }, rooms: [...DEFAULT_ROOMS], seq: 1,
     pg: { pool: null, state: 'fallback', detail: 'DATABASE_URL no definida: usando memoria (datos de demo)', tried: false },
     lastNotify: { status: 'none', at: null },
   };
@@ -59,6 +60,32 @@ export async function getRooms(): Promise<Room[]> {
   if (p) { const { rows } = await p.query('SELECT id, name, profile, capacity FROM rooms ORDER BY name'); if (rows.length) return rows; }
   return mem.rooms;
 }
+
+export async function addRoom(room: Room): Promise<void> {
+  const p = await pool();
+  if (p) await p.query('INSERT INTO rooms (id, name, profile, capacity) VALUES ($1,$2,$3,$4)', [room.id, room.name, room.profile, room.capacity]);
+  else mem.rooms.push(room);
+}
+
+/** Elimina el aula con sus lecturas y alertas. */
+export async function removeRoom(id: string): Promise<void> {
+  const p = await pool();
+  if (p) {
+    const c = await p.connect();
+    try {
+      await c.query('BEGIN');
+      await c.query('DELETE FROM alerts WHERE room_id=$1', [id]);
+      await c.query('DELETE FROM telemetry WHERE room_id=$1', [id]);
+      await c.query('DELETE FROM rooms WHERE id=$1', [id]);
+      await c.query('COMMIT');
+    } catch (e) { await c.query('ROLLBACK'); throw e; } finally { c.release(); }
+  } else mem.rooms = mem.rooms.filter((r) => r.id !== id);
+  mem.readings = mem.readings.filter((r) => r.room_id !== id);
+  mem.alerts = mem.alerts.filter((a) => a.room_id !== id);
+}
+
+export const getOutdoor = (): Outdoor | null => mem.outdoor ?? null;
+export function setOutdoor(o: Outdoor) { mem.outdoor = o; }
 
 export async function getSettings(): Promise<Settings> {
   const p = await pool();

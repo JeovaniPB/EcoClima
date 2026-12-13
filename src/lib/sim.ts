@@ -1,10 +1,7 @@
 import type { IngestPayload, Profile, Room, Scenario } from './types';
 
-export const DEFAULT_ROOMS: Room[] = [
-  { id: 'aula-a1', name: 'Aula A-1', profile: 'aula', capacity: 40 },
-  { id: 'lab-computo', name: 'Laboratorio de Cómputo', profile: 'laboratorio', capacity: 25 },
-  { id: 'auditorio', name: 'Auditorio Central', profile: 'auditorio', capacity: 120 },
-];
+/** Arranque con una sola aula; se agregan o quitan desde el panel. */
+export const DEFAULT_ROOMS: Room[] = [{ id: 'aula-a1', name: 'Aula A-1', profile: 'aula', capacity: 40 }];
 
 const PROFILE = {
   aula: { heat: 0, perPerson: 0.04 },
@@ -34,8 +31,8 @@ const g = globalThis as unknown as { __ecoAuto?: Map<string, AutoState> };
 const autoStates = (g.__ecoAuto ??= new Map());
 
 /** Genera un payload según escenario. Cada tick auto equivale a 1 minuto simulado. */
-export function buildPayload(room: Room, scenario: Scenario, now = new Date()): IngestPayload {
-  const out = round1(outdoorTemp(now) + rnd(-0.5, 0.5));
+export function buildPayload(room: Room, scenario: Scenario, now = new Date(), outdoor?: number): IngestPayload {
+  const out = outdoor ?? round1(outdoorTemp(now) + rnd(-0.5, 0.5)); // estación exterior global si existe
   const base = { source: 'simulation' as const, room_id: room.id, device_id: `sim-${room.id}`, ts: now.toISOString() };
   const humidity = Math.round(rnd(45, 70));
 

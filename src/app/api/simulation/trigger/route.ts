@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getRooms, getSettings } from '@/lib/db';
 import { processReading } from '@/lib/ingest';
+import { currentOutdoor } from '@/lib/outdoor';
 import { buildPayload } from '@/lib/sim';
 import type { Scenario } from '@/lib/types';
 
@@ -14,9 +15,7 @@ export async function POST(req: NextRequest) {
   if (!SCENARIOS.includes(scenario)) return NextResponse.json({ ok: false, error: `scenario debe ser uno de ${SCENARIOS.join(', ')}` }, { status: 422 });
   const [settings, rooms] = await Promise.all([getSettings(), getRooms()]);
   const room = rooms.find((r) => r.id === (b.room_id ?? settings.sim_room)) ?? rooms[0];
-  // El perfil seleccionado en el panel modifica el comportamiento térmico/capacidad de la sala simulada
-  const profileRoom = { ...room, profile: settings.sim_profile };
   if (scenario === 'auto' && settings.sim_mode !== 'auto') return NextResponse.json({ ok: true, skipped: 'modo TTN Live: simulación automática en pausa' });
-  const { reading, alerts } = await processReading(buildPayload(profileRoom, scenario), { logInfo: scenario !== 'auto' });
+  const { reading, alerts } = await processReading(buildPayload(room, scenario, new Date(), currentOutdoor().temp), { logInfo: scenario !== 'auto' });
   return NextResponse.json({ ok: true, scenario, reading, alerts });
 }

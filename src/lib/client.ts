@@ -1,6 +1,6 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { AlertEvent, HealthReport, Reading, Room, Settings, Summary } from './types';
+import type { AlertEvent, HealthReport, Outdoor, Reading, Room, Settings, Summary } from './types';
 import type { RoomOverview } from './overview';
 
 export interface TelemetryData { room: string; rooms: Room[]; latest: Reading | null; series: Reading[]; summary: Summary }
@@ -17,7 +17,7 @@ export function useDashboard(room: string | null, hours: number, filter: string)
   const [health, setHealth] = useState<HealthReport | null>(null);
   const [settings, setSettings] = useState<Settings | null>(null);
   const [n8nEnv, setN8nEnv] = useState(false);
-  const [overview, setOverview] = useState<{ rooms: RoomOverview[]; alerts24h: number } | null>(null);
+  const [overview, setOverview] = useState<{ rooms: RoomOverview[]; alerts24h: number; outdoor: Outdoor } | null>(null);
   const args = useRef({ room, hours, filter });
   args.current = { room, hours, filter };
 
@@ -29,7 +29,7 @@ export function useDashboard(room: string | null, hours: number, filter: string)
         api<{ events: AlertEvent[] }>(`/api/events?filter=${filter}&limit=200`),
         api<HealthReport>('/api/health'),
         api<{ settings: Settings; n8n_from_env: boolean }>('/api/settings'),
-        api<{ rooms: RoomOverview[]; alerts24h: number }>('/api/overview'),
+        api<{ rooms: RoomOverview[]; alerts24h: number; outdoor: Outdoor }>('/api/overview'),
       ]);
       setTele(t); setEvents(e.events); setHealth(h); setSettings(s.settings); setN8nEnv(s.n8n_from_env); setOverview(o);
     } catch { /* red caída: se reintenta */ }

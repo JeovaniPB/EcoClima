@@ -28,6 +28,10 @@ const P: Record<string, React.ReactNode> = {
   play: <path d="m8 5 11 7-11 7V5Z" />,
   pause: <path d="M8 5v14M16 5v14" />,
   doc: <><path d="M7 3.5h7l4 4V20a.5.5 0 0 1-.5.5h-10A.5.5 0 0 1 7 20V3.5Z" /><path d="M14 3.5V8h4M9.5 12.5h5M9.5 16h5" /></>,
+  plus: <path d="M12 5v14M5 12h14" />,
+  trash: <><path d="M4.5 7h15M9.5 7V4.5h5V7" /><path d="M6.5 7l.8 12.5h9.4L17.5 7M10 11v5M14 11v5" /></>,
+  plug: <><path d="M9 3.5v5M15 3.5v5" /><path d="M6.5 8.5h11v3a5.5 5.5 0 0 1-11 0v-3Z" /><path d="M12 17v3.5" /></>,
+  copy: <><rect x="8.5" y="8.5" width="11" height="11" rx="2" /><path d="M15.5 8.5v-2a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2" /></>,
   wifi: <><path d="M3 9.5a14 14 0 0 1 18 0M6 13a9.5 9.5 0 0 1 12 0M9 16.5a5 5 0 0 1 6 0" /><circle cx="12" cy="19.5" r=".8" fill="currentColor" /></>,
 };
 

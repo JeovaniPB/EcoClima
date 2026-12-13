@@ -1,4 +1,5 @@
 'use client';
+import { advice } from '@/lib/energy';
 import type { Reading, Room, Settings } from '@/lib/types';
 import { CountUp, timeAgo } from './ui';
 
@@ -91,6 +92,16 @@ export default function LiveRoom({ r, room, s }: { r: Reading | null; room?: Roo
         <Pill label="Puerta" value={r.door_open ? `Abierta ${r.door_open_minutes} min` : 'Cerrada'} on={!r.door_open} color="text-eco" warn={leak} />
         <Pill label="Ocupación" value={occ ? `${r.people}${room ? ` / ${room.capacity}` : ''}` : 'Vacía'} on={occ} color="text-eco" />
       </div>
+      {(() => {
+        const a = advice(r, s);
+        const c = { ok: 'border-eco/30 bg-eco/10 text-eco', warn: 'border-heat/30 bg-heat/10 text-heat', bad: 'border-alarm/40 bg-alarm/10 text-alarm' }[a.tone];
+        return (
+          <div key={a.title} className={`mt-3 animate-slide rounded-xl border px-3 py-2 ${c}`}>
+            <div className="text-[13px] font-semibold">{a.title}</div>
+            <div className="mt-0.5 text-[12px] leading-snug text-ink-100">{a.text}</div>
+          </div>
+        );
+      })()}
       {r.humidity != null && <div className="mt-2 text-center text-[11px] text-ink-200">Humedad {r.humidity}%{r.rssi != null ? ` · señal ${r.rssi} dBm / SNR ${r.snr} dB` : ''}</div>}
     </section>
   );

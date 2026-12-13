@@ -62,14 +62,9 @@ export default function SimPanel({ settings, roomId, onSettings, refresh }: { se
         ))}
       </div>
 
-      <div className={`grid grid-cols-2 gap-2 transition ${auto ? '' : 'pointer-events-none opacity-40'}`}>
+      <div className={`grid grid-cols-1 gap-2 transition ${auto ? '' : 'pointer-events-none opacity-40'}`}>
         <label className="text-[11px] text-ink-200">Intervalo
           <select className="input mt-1" value={settings.sim_interval_s} onChange={(e) => onSettings({ sim_interval_s: +e.target.value })}>{[2, 5, 10, 30, 60].map((n) => <option key={n} value={n}>{n} s</option>)}</select>
-        </label>
-        <label className="text-[11px] text-ink-200">Perfil de sala
-          <select className="input mt-1" value={settings.sim_profile} onChange={(e) => onSettings({ sim_profile: e.target.value as Settings['sim_profile'] })}>
-            <option value="aula">Aula estándar</option><option value="laboratorio">Laboratorio</option><option value="auditorio">Auditorio</option>
-          </select>
         </label>
       </div>
       {!auto && <p className="text-[11px] text-heat">En espera: solo se registran uplinks en <code>/api/telemetry/ingest</code> y los escenarios manuales.</p>}

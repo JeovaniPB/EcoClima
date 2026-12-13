@@ -5,6 +5,16 @@ export type NotifyStatus = 'none' | 'sent' | 'simulated' | 'error';
 export type Profile = 'aula' | 'laboratorio' | 'auditorio';
 export type Scenario = 'door_open' | 'empty_ac' | 'high_load' | 'normal' | 'ttn_event' | 'auto';
 
+/** Estación meteorológica global (un solo sensor exterior para todas las aulas). */
+export interface Outdoor {
+  temp: number;
+  humidity: number | null;
+  ts: string;
+  source: Source;
+  device_id: string | null;
+  rssi: number | null;
+}
+
 export interface Room {
   id: string;
   name: string;
@@ -31,6 +41,9 @@ export interface IngestPayload {
   snr?: number;
   gateway_id?: string;
 }
+
+/** Lo que llega del sensor del aula: temp_out es opcional y, si falta, se toma de la estación exterior global. */
+export type RawIngest = Omit<IngestPayload, 'temp_out'> & { temp_out?: number };
 
 export interface Reading extends Required<Pick<IngestPayload, 'source' | 'room_id' | 'temp_in' | 'temp_out' | 'presence' | 'door_open' | 'ac_on'>> {
   id: number;
