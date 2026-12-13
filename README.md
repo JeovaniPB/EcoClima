@@ -28,7 +28,10 @@ src/app/api/
   telemetry/            GET  lectura actual + serie + resumen ahorro/desperdicio
   telemetry/ingest/     POST ingestión agnóstica (simulation | ttn | uplink crudo TTN v3)
   simulation/trigger/   POST escenarios: door_open | empty_ac | high_load | normal | ttn_event | auto
-  alerts/test/          POST alerta de prueba real a n8n
+  alerts/test/          POST alerta de prueba real a n8n (con lecturas reales de la sala)
+  alerts/summary/       POST resumen de 24 h de todas las salas a Telegram
+  overview/             GET  estado de todas las salas (score, ahorro, mapa de calor)
+  export/               GET  CSV de lecturas o eventos (?type=readings|events&room=&hours=)
   events/ settings/     feed filtrable · configuración (umbrales, tarifa, n8n)
   health/               estado de simulador, TTN, PostgreSQL, n8n
 src/lib/   types · sim (generador) · energy (reglas y costos) · ingest (pipeline) · db (pg + memoria) · n8n

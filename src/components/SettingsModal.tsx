@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import type { HealthReport, Settings } from '@/lib/types';
+import { Icon } from './Icons';
 
 const F: [keyof Settings, string, string][] = [
   ['door_minutes', 'Minutos de puerta abierta', 'min'], ['empty_minutes', 'Minutos de aula vacía con A/C', 'min'],
@@ -14,9 +15,9 @@ export default function SettingsModal({ settings, n8nEnv, health, onClose, onSav
   const save = async () => { await onSave({ ...f }); setSaved(true); setTimeout(onClose, 600); };
   const ttnUrl = typeof window !== 'undefined' ? `${window.location.origin}/api/telemetry/ingest` : '/api/telemetry/ingest';
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-black/60 p-4 backdrop-blur-sm" onClick={onClose}>
+    <div className="fixed inset-0 z-50 grid animate-[pop_.2s_ease-out] place-items-center bg-black/60 p-4 backdrop-blur-md" onClick={onClose}>
       <div className="card max-h-[90vh] w-full max-w-xl animate-pop space-y-4 overflow-auto !bg-ink-800" onClick={(e) => e.stopPropagation()}>
-        <div className="flex items-center justify-between"><h2 className="text-lg font-semibold text-ink-50">⚙️ Configuración rápida</h2><button className="btn !px-2 !py-1" onClick={onClose}>✕</button></div>
+        <div className="flex items-center justify-between"><div><div className="eyebrow">Ajustes</div><h2 className="text-lg font-semibold text-ink-50">Umbrales, tarifa y alertas</h2></div><button className="btn btn-ghost !px-2 !py-2" aria-label="Cerrar" onClick={onClose}><Icon name="close" size={16} /></button></div>
         <div className="grid grid-cols-2 gap-3">
           {F.map(([k, label, unit]) => (
             <label key={k} className="text-xs text-ink-200">{label} <span className="text-ink-400">({unit})</span>
@@ -33,10 +34,10 @@ export default function SettingsModal({ settings, n8nEnv, health, onClose, onSav
         <fieldset className="space-y-1 rounded-xl border border-ink-700 p-3 text-xs text-ink-200">
           <legend className="px-1">TheThingsNetwork</legend>
           <div>Webhook de uplinks → <code className="break-all rounded bg-ink-900 px-1 text-eco">{ttnUrl}</code></div>
-          <div>Autenticación: {health?.services.ttn.auth ? '🔒 INGEST_API_KEY activa (header x-api-key)' : 'abierta (define INGEST_API_KEY en producción)'}</div>
+          <div>Autenticación: {health?.services.ttn.auth ? 'protegida con INGEST_API_KEY (header x-api-key)' : 'abierta (define INGEST_API_KEY en producción)'}</div>
           <div>Último uplink: {health?.services.ttn.last_uplink ? new Date(health.services.ttn.last_uplink).toLocaleString('es-MX') : 'ninguno aún'}</div>
         </fieldset>
-        <div className="flex justify-end gap-2"><button className="btn" onClick={onClose}>Cancelar</button><button className="btn btn-primary" onClick={save}>{saved ? '✔ Guardado' : 'Guardar'}</button></div>
+        <div className="flex justify-end gap-2"><button className="btn" onClick={onClose}>Cancelar</button><button className="btn btn-primary" onClick={save}>{saved ? 'Guardado' : 'Guardar cambios'}</button></div>
       </div>
     </div>
   );
